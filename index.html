@@ -214,18 +214,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
     letter-spacing:2px; color:#0f766e;
   }
 
-  .print-mcq-item{margin-bottom:11px; page-break-inside:avoid; break-inside:avoid; font-size:.9rem; direction:ltr; text-align:left;}
+  .print-mcq-item{margin-bottom:9px; page-break-inside:avoid; break-inside:avoid; font-size:.9rem; direction:ltr; text-align:left;}
   .print-q{font-weight:700; color:#111; margin-bottom:3px;}
   .print-opts{padding-right:0; padding-left:12px;}
   .print-opt{color:#333; margin-bottom:1px;}
-  .print-opt-correct{color:#15803d !important; font-weight:700;}
-  .print-expl{margin-top:4px; padding:6px 10px; background:#f3f9f7 !important; border-left:2px solid #0f766e !important; border-radius:0 4px 4px 0; font-size:.82rem; color:#333 !important; direction:rtl; text-align:right;}
-
-  .kp-grid{display:block !important;}
-  .kp-card{border:none !important; background:none !important; border-left:2px solid #0f766e !important; border-radius:0 !important; padding:0 0 8px 10px !important; margin-bottom:8px !important; page-break-inside:avoid; break-inside:avoid;}
-  .kp-num{display:none !important;}
-  .sm-header{background:#fdf6e3 !important; border:1px solid #c68010 !important; page-break-inside:avoid; break-inside:avoid;}
-  .sm-title{color:#0f766e !important;}
 }
 </style>
 </head>
@@ -358,7 +350,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 </div>
 
 <!-- Print Button -->
-<button class="print-fab" onclick="printLecture()" title="طباعة نسخة كاملة (كل الأقسام + الأسئلة مع الإجابات)">🖨️</button>
+<button class="print-fab" onclick="printLecture()" title="طباعة نسخة للمذاكرة (شرح + أسئلة بدون إجابات)">🖨️</button>
 
 <!-- HEADER -->
 <div class="header">
@@ -3085,12 +3077,8 @@ function buildPrintArea(){
   const titleLabel = activePage.querySelector('.lec-title') ? activePage.querySelector('.lec-title').textContent : '';
   const descLabel = activePage.querySelector('.lec-desc') ? activePage.querySelector('.lec-desc').textContent : '';
 
-  const tab0El = document.getElementById(lecKey + '-tab0');
-  const tab1El = document.getElementById(lecKey + '-tab1');
-  const tab2El = document.getElementById(lecKey + '-tab2');
-  const contentHTML  = tab0El ? tab0El.innerHTML : '';
-  const tablesHTML   = tab1El ? tab1El.innerHTML : '';
-  const summaryHTML  = tab2El ? tab2El.innerHTML : '';
+  const contentEl = document.getElementById(lecKey + '-tab0');
+  const contentHTML = contentEl ? contentEl.innerHTML : '';
 
   const letters = ['A','B','C','D'];
   const quiz = mcqData[lecKey] || [];
@@ -3098,9 +3086,8 @@ function buildPrintArea(){
     <div class="print-mcq-item">
       <div class="print-q">${i+1}. ${q.q}</div>
       <div class="print-opts">
-        ${q.o.map((opt,idx)=>`<div class="print-opt${idx===q.a?' print-opt-correct':''}">${letters[idx]}. ${opt}${idx===q.a?' ✓':''}</div>`).join('')}
+        ${q.o.map((opt,idx)=>`<div class="print-opt">${letters[idx]}. ${opt}</div>`).join('')}
       </div>
-      ${q.e?`<div class="print-expl"><strong>الشرح:</strong> ${q.e}</div>`:''}
     </div>`).join('');
 
   document.title = `FullMark - ${numLabel ? numLabel + ' ' : ''}${titleLabel || 'General Physiology 2'}`;
@@ -3119,21 +3106,12 @@ function buildPrintArea(){
 
     <div class="print-section">
       <h2 class="print-h2">📖 الشرح (Content)</h2>
+      <div class="print-note">📌 النسخة دي هي الشرح الكامل للمحاضرة. باقي أقسام المذكرة (📊 جداول ونقاط مهمة · 📝 الخلاصة) متاحة كاملة على موقع FullMark.</div>
       ${contentHTML}
     </div>
 
     <div class="print-section">
-      <h2 class="print-h2">📊 جداول ونقاط مهمة (Tables &amp; Key Points)</h2>
-      ${tablesHTML}
-    </div>
-
-    <div class="print-section">
-      <h2 class="print-h2">📝 الخلاصة (Summary)</h2>
-      ${summaryHTML}
-    </div>
-
-    <div class="print-section">
-      <h2 class="print-h2">❓ بنك الأسئلة مع الإجابات (Questions &amp; Answers)</h2>
+      <h2 class="print-h2">❓ بنك الأسئلة (بدون إجابات)</h2>
       ${quizHTML}
     </div>
 
